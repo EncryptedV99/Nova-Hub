@@ -1,0 +1,466 @@
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = Workspace.CurrentCamera
+
+pcall(function()
+    local fe = Workspace:FindFirstChild("FE")
+    if fe then
+        local actions = fe:FindFirstChild("Actions")
+        if actions then
+            local headRemote = actions:FindFirstChild("KeepYourHeadUp_")
+            if headRemote then
+                headRemote:Destroy()
+            end
+            local newRemote = Instance.new("RemoteEvent")
+            newRemote.Name = "KeepYourHeadUp_"
+            newRemote.Parent = actions
+        end
+    end
+end)
+
+local redzlib = loadstring(game:HttpGet("https://raw.githubusercontent.com/kekijak142/uilibrary/refs/heads/main/creditsRAHHHHH"))()
+
+redzlib.Themes = redzlib.Themes or {}
+redzlib.Themes["Halloween"] = {
+    ["Color Hub 1"] = Color3.fromRGB(25, 15, 35),
+    ["Color Hub 2"] = Color3.fromRGB(15, 10, 20),
+    ["Color Stroke"] = Color3.fromRGB(255, 100, 0),
+    ["Color Theme"] = Color3.fromRGB(255, 120, 0),
+    ["Color Text"] = Color3.fromRGB(255, 255, 255),
+    ["Color Dark Text"] = Color3.fromRGB(180, 180, 180)
+}
+
+local Window = redzlib:MakeWindow({
+    Title = "🎃 Syntax Hub - TPS Street Soccer 🎃",
+    SubTitle = "Halloween Edition | by kimi",
+    SaveFolder = "SyntaxHub_Halloween"
+})
+
+Window:AddMinimizeButton({
+    Button = { Image = "rbxassetid://114654649471766", BackgroundTransparency = 0 },
+    Corner = { CornerRadius = UDim.new(0, 6) }
+})
+
+UserInputService.InputBegan:Connect(function(input, processed)
+    if not processed and input.KeyCode == Enum.KeyCode.End then
+        Window:Minimize()
+    end
+end)
+
+local TabHome = Window:MakeTab({"Home", "lucide-home"})
+TabHome:AddDiscordInvite({
+    Name = "Join our Discord",
+    Description = "Join server",
+    Logo = "rbxassetid://114654649471766",
+    Invite = "https://discord.gg/grtaeN2qG"
+})
+TabHome:AddSection({"Credits"})
+TabHome:AddParagraph({"Credits", "Script is made by kimi & punishment ui"})
+TabHome:AddSection({"Updates"})
+TabHome:AddParagraph({"Status", "Kimi Moss Enabled | Halloween Theme Active!"})
+
+local TabReach = Window:MakeTab({"Reach", "lucide-user"})
+TabReach:AddSection({"Reach Method 1 (Universal)"})
+
+local ReachEnabled = false
+local ReachDistance = 12
+local ReachConnection
+
+local function GetBall()
+    local tps = Workspace:FindFirstChild("TPSSystem")
+    if tps then
+        local folder = tps:FindFirstChild("TPS")
+        if folder and folder:FindFirstChild("Ball") then
+            return folder.Ball
+        end
+    end
+    return Workspace:FindFirstChild("Ball")
+end
+
+TabReach:AddToggle({
+    Name = "Enable / Disable Reach",
+    Default = false,
+    Callback = function(val)
+        ReachEnabled = val
+        if ReachConnection then ReachConnection:Disconnect() end
+        if ReachEnabled then
+            ReachConnection = RunService.PreSimulation:Connect(function()
+                local ball = GetBall()
+                local char = LocalPlayer.Character
+                if ball and char then
+                    local root = char:FindFirstChild("HumanoidRootPart")
+                    local leg = char:FindFirstChild("Right Leg") or char:FindFirstChild("RightLowerLeg")
+                    if root and leg and (ball.Position - root.Position).Magnitude <= ReachDistance then
+                        if firetouchinterest then
+                            firetouchinterest(leg, ball, 0)
+                            firetouchinterest(leg, ball, 1)
+                        end
+                    end
+                end
+            end)
+        end
+    end
+})
+
+TabReach:AddTextBox({
+    Name = "Reach Distance",
+    PlaceholderText = "12",
+    Callback = function(text)
+        local num = tonumber(text)
+        if num then ReachDistance = num end
+    end
+})
+
+TabReach:AddSection({"Reach [Method 2 - Box Predict]"})
+
+local BoxReachEnabled = false
+local ReachPart = nil
+local ReachShape = "Box"
+local ReachX, ReachY, ReachZ = 6, 6, 6
+local BoxReachConn
+
+local function SetupReachPart()
+    if ReachPart and ReachPart.Parent then ReachPart:Destroy() end
+    ReachPart = Instance.new("Part")
+    ReachPart.Name = "ReachPart"
+    ReachPart.Anchored = true
+    ReachPart.CanCollide = false
+    ReachPart.Transparency = 0.7
+    ReachPart.Color = Color3.fromRGB(255, 120, 0)
+    ReachPart.Parent = Workspace
+end
+
+TabReach:AddDropdown({
+    Name = "Select Shape",
+    Options = {"Box", "Sphere", "Cylinder"},
+    Default = "Box",
+    Callback = function(val)
+        ReachShape = val
+        if ReachPart then
+            if val == "Sphere" then
+                ReachPart.Shape = Enum.PartType.Ball
+            elseif val == "Cylinder" then
+                ReachPart.Shape = Enum.PartType.Cylinder
+            else
+                ReachPart.Shape = Enum.PartType.Block
+            end
+        end
+    end
+})
+
+TabReach:AddToggle({
+    Name = "Enable Box Reach",
+    Default = false,
+    Callback = function(val)
+        BoxReachEnabled = val
+        if BoxReachConn then BoxReachConn:Disconnect() end
+        if val then
+            SetupReachPart()
+            BoxReachConn = RunService.RenderStepped:Connect(function()
+                local char = LocalPlayer.Character
+                local ball = GetBall()
+                if char and ReachPart and ball then
+                    local leg = char:FindFirstChild("Right Leg") or char:FindFirstChild("RightLowerLeg") or char:FindFirstChild("HumanoidRootPart")
+                    if leg then
+                        ReachPart.Size = Vector3.new(ReachX, ReachY, ReachZ)
+                        ReachPart.CFrame = leg.CFrame
+                        if (ball.Position - leg.Position).Magnitude <= (ReachX + ReachZ) / 2 then
+                            if firetouchinterest then
+                                firetouchinterest(leg, ball, 0)
+                                firetouchinterest(leg, ball, 1)
+                            end
+                        end
+                    end
+                end
+            end)
+        else
+            if ReachPart then ReachPart:Destroy() ReachPart = nil end
+        end
+    end
+})
+
+TabReach:AddSlider({
+    Name = "Reach X",
+    Min = 1,
+    Max = 30,
+    Increase = 1,
+    Default = 6,
+    Callback = function(val) ReachX = val end
+})
+
+TabReach:AddSlider({
+    Name = "Reach Y",
+    Min = 1,
+    Max = 30,
+    Increase = 1,
+    Default = 6,
+    Callback = function(val) ReachY = val end
+})
+
+TabReach:AddSlider({
+    Name = "Reach Z",
+    Min = 1,
+    Max = 30,
+    Increase = 1,
+    Default = 6,
+    Callback = function(val) ReachZ = val end
+})
+
+local TabKimi = Window:MakeTab({"Kimi Moss", "lucide-headphones"})
+TabKimi:AddSection({"Kimi Moss Method"})
+TabKimi:AddParagraph({"Kimi Moss", "Official custom <font color='rgb(255, 120, 0)'>Kimi Moss</font> header mechanics with ping compensation."})
+
+local function FireHeaderExploit(delayPercent, powerLevel)
+    pcall(function()
+        local char = LocalPlayer.Character
+        if not char then return end
+        local hum = char:FindFirstChildOfClass("Humanoid")
+
+        local anim = Instance.new("Animation")
+        anim.AnimationId = "rbxassetid://301501585"
+        local track = hum:LoadAnimation(anim)
+        track:Play()
+
+        local headerRemote = Workspace.FE.System.Header:FindFirstChild("NeverFearTruth")
+        if headerRemote then
+            headerRemote:FireServer("Rock'n'roll Star", "power=" .. tostring(powerLevel or 95) .. "/100")
+        end
+    end)
+end
+
+TabKimi:AddButton({"Kimi Moss 15%", function() FireHeaderExploit(0.15, 85) end})
+TabKimi:AddButton({"Kimi Moss 25%", function() FireHeaderExploit(0.25, 90) end})
+TabKimi:AddButton({"Kimi Moss 50%", function() FireHeaderExploit(0.50, 95) end})
+TabKimi:AddButton({"Kimi Moss 75%", function() FireHeaderExploit(0.75, 100) end})
+TabKimi:AddButton({"Kimi Moss 100%", function() FireHeaderExploit(1.00, 100) end})
+
+local TabReact = Window:MakeTab({"React", "lucide-smile-plus"})
+TabReact:AddSection({"React Delays"})
+
+local function SetReactDelay(delayPercent)
+    pcall(function()
+        local val = math.floor(60 * (1 - delayPercent / 100))
+        if setfflag then
+            setfflag("FIntInterpolationMaxDelayMSec", tostring(val))
+        end
+    end)
+end
+
+TabReact:AddButton({"React 15%", function() SetReactDelay(15) end})
+TabReact:AddButton({"React 25%", function() SetReactDelay(25) end})
+TabReact:AddButton({"React 50%", function() SetReactDelay(50) end})
+TabReact:AddButton({"React 75%", function() SetReactDelay(75) end})
+TabReact:AddButton({"React 100%", function() SetReactDelay(100) end})
+
+local TabXeno = Window:MakeTab({"Xeno Moss", "lucide-zap"})
+TabXeno:AddSection({"Xeno Moss Headers"})
+
+TabXeno:AddButton({"Xeno Moss 15%", function() FireHeaderExploit(0.15, 80) end})
+TabXeno:AddButton({"Xeno Moss 25%", function() FireHeaderExploit(0.25, 85) end})
+TabXeno:AddButton({"Xeno Moss 50%", function() FireHeaderExploit(0.50, 90) end})
+TabXeno:AddButton({"Xeno Moss 75%", function() FireHeaderExploit(0.75, 95) end})
+TabXeno:AddButton({"Xeno Moss 100%", function() FireHeaderExploit(1.00, 100) end})
+
+local TabFlags = Window:MakeTab({"Flag Func", "lucide-settings-2"})
+TabFlags:AddSection({"Flag Override"})
+
+local tt_val = "4"
+local interp_val = "60"
+local s2_val = "38720"
+local lockFlags = false
+local flagTask
+
+TabFlags:AddTextBox({
+    Name = "TargetTimeDelay",
+    PlaceholderText = "4",
+    Callback = function(text) tt_val = text end
+})
+
+TabFlags:AddTextBox({
+    Name = "Interpolation",
+    PlaceholderText = "60",
+    Callback = function(text) interp_val = text end
+})
+
+TabFlags:AddTextBox({
+    Name = "PhysicsSenderRate",
+    PlaceholderText = "38720",
+    Callback = function(text) s2_val = text end
+})
+
+TabFlags:AddButton({"Apply & Lock", function()
+    lockFlags = true
+    if flagTask then task.cancel(flagTask) end
+    flagTask = task.spawn(function()
+        while lockFlags do
+            pcall(function()
+                if setfflag then
+                    setfflag("DFIntTargetTimeDelayFacctorTenths", tt_val)
+                    setfflag("FIntInterpolationMaxDelayMSec", interp_val)
+                    setfflag("DFIntS2PhysicsSenderRate", s2_val)
+                end
+            end)
+            task.wait(1)
+        end
+    end)
+end})
+
+TabFlags:AddButton({"Unlock", function()
+    lockFlags = false
+    if flagTask then task.cancel(flagTask) end
+end})
+
+local TabFreeWill = Window:MakeTab({"FreeWill", "lucide-compass"})
+TabFreeWill:AddSection({"TPS Directional Kick"})
+
+local FreeWillEnabled = false
+local FreeWillConn
+
+TabFreeWill:AddToggle({
+    Name = "Enable FreeWill",
+    Default = false,
+    Callback = function(val)
+        FreeWillEnabled = val
+        if FreeWillConn then FreeWillConn:Disconnect() end
+        if val then
+            FreeWillConn = RunService.Heartbeat:Connect(function()
+                local char = LocalPlayer.Character
+                local ball = GetBall()
+                if char and ball then
+                    local root = char:FindFirstChild("HumanoidRootPart")
+                    if root and (ball.Position - root.Position).Magnitude <= 8 then
+                        local dir = Camera.CFrame.LookVector
+                        ball.AssemblyLinearVelocity = Vector3.new(dir.X * 85, dir.Y * 40 + 20, dir.Z * 85)
+                    end
+                end
+            end)
+        end
+    end
+})
+
+local TabAvatar = Window:MakeTab({"Avatar Stealer", "lucide-user"})
+TabAvatar:AddSection({"Copy Player Outfit"})
+
+TabAvatar:AddTextBox({
+    Name = "Target User or ID",
+    PlaceholderText = "Username or UserId",
+    Callback = function(input)
+        pcall(function()
+            local targetId = tonumber(input)
+            if not targetId then
+                targetId = Players:GetUserIdFromNameAsync(input)
+            end
+            if not targetId then return end
+
+            local char = LocalPlayer.Character
+            if not char then return end
+
+            for _, item in pairs(char:GetChildren()) do
+                if item:IsA("Shirt") or item:IsA("Pants") or item:IsA("ShirtGraphic") or item:IsA("BodyColors") or item:IsA("Accoutrement") then
+                    item:Destroy()
+                end
+            end
+
+            local appModel = Players:GetCharacterAppearanceAsync(targetId)
+            for _, item in pairs(appModel:GetChildren()) do
+                if item:IsA("Shirt") or item:IsA("Pants") or item:IsA("BodyColors") or item:IsA("ShirtGraphic") then
+                    item.Parent = char
+                elseif item:IsA("Accoutrement") then
+                    item.Parent = char
+                    local handle = item:FindFirstChild("Handle")
+                    if handle then
+                        handle.Anchored = false
+                        handle.CanCollide = false
+                    end
+                elseif item:IsA("Decal") and item.Name == "face" then
+                    local head = char:FindFirstChild("Head")
+                    if head then
+                        local oldFace = head:FindFirstChildOfClass("Decal")
+                        if oldFace then oldFace:Destroy() end
+                        item.Parent = head
+                    end
+                end
+            end
+        end)
+    end
+})
+
+local TabSky = Window:MakeTab({"Sky Changer", "lucide-sun"})
+TabSky:AddSection({"Change Map Skybox"})
+
+local OriginalSky = Lighting:FindFirstChildOfClass("Sky")
+local skyboxes = {
+    ["Halloween"] = {
+        Bk = "rbxassetid://159454299",
+        Dn = "rbxassetid://159454296",
+        Ft = "rbxassetid://159454293",
+        Lf = "rbxassetid://159454286",
+        Rt = "rbxassetid://159454300",
+        Up = "rbxassetid://159454288"
+    },
+    ["Purple Galaxy"] = {
+        Bk = "rbxassetid://141750530",
+        Dn = "rbxassetid://141750542",
+        Ft = "rbxassetid://141750508",
+        Lf = "rbxassetid://141750519",
+        Rt = "rbxassetid://141750550",
+        Up = "rbxassetid://141750558"
+    },
+    ["Vaporwave"] = {
+        Bk = "rbxassetid://159454299",
+        Dn = "rbxassetid://159454296",
+        Ft = "rbxassetid://159454293",
+        Lf = "rbxassetid://159454286",
+        Rt = "rbxassetid://159454300",
+        Up = "rbxassetid://159454288"
+    }
+}
+
+TabSky:AddDropdown({
+    Name = "Select Skybox",
+    Options = {"Purple Galaxy", "Halloween", "Vaporwave"},
+    Default = "Purple Galaxy",
+    Callback = function(val)
+        local skyData = skyboxes[val]
+        if skyData then
+            local currentSky = Lighting:FindFirstChildOfClass("Sky")
+            if not currentSky then
+                currentSky = Instance.new("Sky")
+                currentSky.Parent = Lighting
+            end
+            currentSky.SkyboxBk = skyData.Bk
+            currentSky.SkyboxDn = skyData.Dn
+            currentSky.SkyboxFt = skyData.Ft
+            currentSky.SkyboxLf = skyData.Lf
+            currentSky.SkyboxRt = skyData.Rt
+            currentSky.SkyboxUp = skyData.Up
+        end
+    end
+})
+
+TabSky:AddButton({"Restore Original Sky", function()
+    local currentSky = Lighting:FindFirstChildOfClass("Sky")
+    if currentSky then currentSky:Destroy() end
+    if OriginalSky then
+        OriginalSky:Clone().Parent = Lighting
+    end
+end})
+
+local TabThemes = Window:MakeTab({"Themes", "lucide-palette"})
+TabThemes:AddSection({"Select UI Theme"})
+
+TabThemes:AddDropdown({
+    Name = "UI Theme",
+    Options = {"PumpkinGlow", "Halloween", "SlimeGreen", "BloodMoon", "GhostWhite"},
+    Default = "Halloween",
+    Callback = function(themeName)
+        pcall(function()
+            redzlib:SetTheme(themeName)
+        end)
+    end
+})
