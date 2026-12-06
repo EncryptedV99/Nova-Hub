@@ -36,8 +36,8 @@ redzlib.Themes["Halloween"] = {
 }
 
 local Window = redzlib:MakeWindow({
-    Title = "🎃 Syntax Hub - TPS Street Soccer 🎃",
-    SubTitle = "Halloween Edition | by kimi",
+    Title = "🎃 Nova Hub - TPS Street Soccer 🎃",
+    SubTitle = "Halloween Edition | by Ahmaddev",
     SaveFolder = "SyntaxHub_Halloween"
 })
 
@@ -57,7 +57,7 @@ TabHome:AddDiscordInvite({
     Name = "Join our Discord",
     Description = "Join server",
     Logo = "rbxassetid://114654649471766",
-    Invite = "https://discord.gg/grtaeN2qG"
+    Invite = https://discord.gg/gb5ardZ64P"
 })
 TabHome:AddSection({"Credits"})
 TabHome:AddParagraph({"Credits", "Script is made by kimi & punishment ui"})
