@@ -27,8 +27,8 @@ setGlobal("VoidcxzLoaderMM2Running", true)
 
 task.spawn(function()
     while task.wait(2) do
-        if not getGlobal("VoidcxzLoaderMM2Running") then break end
-        setGlobal("VoidcxzLoaderMM2LastHeartbeat", os.time())
+        if not getGlobal("NovaHubMM2Running") then break end
+        setGlobal("NovaLoaderMM2LastHeartbeat", os.time())
     end
 end)
 
@@ -83,7 +83,7 @@ end
 
 local function CreateFPSPingCounter()
     local sg = Instance.new("ScreenGui")
-    sg.Name = "VoidcxzLoaderStats"
+    sg.Name = "NovaLoaderStats"
     sg.ResetOnSpawn = false
     sg.IgnoreGuiInset = true
     sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -203,7 +203,7 @@ local statsGui = CreateFPSPingCounter()
 local popupClosed = false
 local popupOk = pcall(function()
     WindUI:Popup({
-        Title   = CreateGradientText("Voidcxz Loader", Colors.Accent, Colors.AccentDark),
+        Title   = CreateGradientText("Nova Loader", Colors.Accent, Colors.AccentDark),
         Icon    = "ghost",
         Content = CreateGradientText("ESP | Silent Aim | Aimlock | Autofarm", Colors.Accent, Colors.Ghost),
         Buttons = {
@@ -222,9 +222,9 @@ repeat task.wait() until popupClosed
 local Window
 local wOk, wErr = pcall(function()
     Window = WindUI:CreateWindow({
-        Title = CreateGradientText("Voidcxz Loader", Colors.Accent, Colors.AccentDark),
-        Author = "Created by: Voidcxz",
-        Folder = "VoidcxzLoader",
+        Title = CreateGradientText("Nova Loader", Colors.Accent, Colors.AccentDark),
+        Author = "Created by: AhmadDev",
+        Folder = "Novaloader",
         Icon   = "ghost",
         NewElements = true,
         Size   = UDim2.new(0,580,0,480),
@@ -235,7 +235,7 @@ local wOk, wErr = pcall(function()
         HideSearchBar = false,
         ScrollBarEnabled = true,
         OpenButton = {
-            Title="Voidcxz Loader", CornerRadius=UDim.new(0.5,0),
+            Title="NovaHub Loader", CornerRadius=UDim.new(0.5,0),
             StrokeThickness=2, Enabled=true, Draggable=true,
             OnlyMobile=false, Color=ColorSequence.new(Colors.Accent, Colors.Murder),
         },
@@ -244,7 +244,7 @@ local wOk, wErr = pcall(function()
 end)
 if not wOk or not Window then error("Window creation failed: "..tostring(wErr)) end
 
--- Optional Voidcxz artwork. Replace YOUR_ROBLOX_IMAGE_ID with the Roblox image/decal asset ID.
+-- Optional NovaHub artwork. Replace YOUR_ROBLOX_IMAGE_ID with the Roblox image/decal asset ID.
 local VOIDCXZ_IMAGE_ID = "YOUR_ROBLOX_IMAGE_ID"
 local function CreateVoidcxzBadge()
     if VOIDCXZ_IMAGE_ID == "YOUR_ROBLOX_IMAGE_ID" or VOIDCXZ_IMAGE_ID == "" then return nil end
@@ -281,7 +281,7 @@ local function CreateVoidcxzBadge()
     title.Size = UDim2.new(0, 0, 0, 0)
     title.Position = UDim2.new(0, 64, 0, 8)
     title.BackgroundTransparency = 1
-    title.Text = "Voidcxz Loader"
+    title.Text = "NovaHub Loader"
     title.TextColor3 = Colors.Text
     title.TextSize = 15
     title.Font = Enum.Font.GothamBold
@@ -291,7 +291,7 @@ local function CreateVoidcxzBadge()
     credit.Size = UDim2.new(0, 0, 0, 0)
     credit.Position = UDim2.new(0, 64, 0, 31)
     credit.BackgroundTransparency = 1
-    credit.Text = "Created by: Voidcxz"
+    credit.Text = "Created by: AhmadDev"
     credit.TextColor3 = Colors.TextDim
     credit.TextSize = 11
     credit.Font = Enum.Font.Gotham
@@ -539,7 +539,7 @@ if hookFuncAvailable then
     fake:Destroy()
     if not hOk then
         hookFuncAvailable = false
-        warn("[VoidcxzLoader] hookfunction failed: "..tostring(hErr))
+        warn("[NovaHubLoader] hookfunction failed: "..tostring(hErr))
     end
 end
 
@@ -782,7 +782,7 @@ end
 
 local function EnableCustomCursor(cursorId)
     if customCursorGUI then customCursorGUI:Destroy() end
-    local sg = Instance.new("ScreenGui") sg.Name = "VoidcxzLoaderCursor" sg.ResetOnSpawn = false sg.Parent = CoreGui
+    local sg = Instance.new("ScreenGui") sg.Name = "NovaHubLoaderCursor" sg.ResetOnSpawn = false sg.Parent = CoreGui
     local img = Instance.new("ImageLabel", sg) img.Size = UDim2.new(0,32,0,32)
     img.BackgroundTransparency = 1
     img.Image = cursorId ~= "" and ("rbxassetid://"..cursorId) or "rbxassetid://7394263520"
@@ -918,7 +918,7 @@ end
 
 local function CreateShotButton()
     if ShotButtonGUI then ShotButtonGUI:Destroy() end
-    local sg = Instance.new("ScreenGui") sg.Name = "VoidcxzLoaderShotButton" sg.ResetOnSpawn = false sg.Parent = CoreGui
+    local sg = Instance.new("ScreenGui") sg.Name = "NovaHubLoaderShotButton" sg.ResetOnSpawn = false sg.Parent = CoreGui
     local cont = Instance.new("Frame") cont.Size = UDim2.new(0,120,0,120)
     cont.Position = UDim2.new(0.88,0,0.5,-60) cont.BackgroundTransparency = 1 cont.Parent = sg
     local btn = Instance.new("TextButton") btn.Size = UDim2.new(0,115,0,115)
@@ -2433,7 +2433,7 @@ end
 local function BJ_CreateButton()
     if bjGui then bjGui:Destroy() end
     bjGui = Instance.new("ScreenGui")
-    bjGui.Name = "VoidcxzLoaderBJGui" bjGui.ResetOnSpawn = false bjGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    bjGui.Name = "NovaHubLoaderBJGui" bjGui.ResetOnSpawn = false bjGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
     bjBtn = Instance.new("TextButton", bjGui)
     bjBtn.Name = "BJButton" bjBtn.Text = "BJ" bjBtn.TextSize = bjSize/3
     bjBtn.Size = UDim2.new(0, bjSize, 0, bjSize)
@@ -2467,7 +2467,7 @@ end
 local function BJ_CreateTimer()
     if timerGui_bj then timerGui_bj:Destroy() end
     timerGui_bj = Instance.new("ScreenGui")
-    timerGui_bj.Name = "VoidcxzLoaderBJTimer" timerGui_bj.ResetOnSpawn = false timerGui_bj.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    timerGui_bj.Name = "NovaHubLoaderBJTimer" timerGui_bj.ResetOnSpawn = false timerGui_bj.Parent = LocalPlayer:WaitForChild("PlayerGui")
     timerDisplay_bj = Instance.new("TextLabel", timerGui_bj)
     timerDisplay_bj.Name = "TimerDisplay" timerDisplay_bj.Text = "Ready" timerDisplay_bj.TextSize = 13
     timerDisplay_bj.Size = UDim2.new(0, timerSize_bj, 0, timerSize_bj)
