@@ -1,0 +1,1179 @@
+
+--[[
+    REAZERHUB
+    PREMIUM COMMUNITY EXPERIENCE
+    VERSION 4.0.0
+]]
+
+-- SERVICES
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local SoundService = game:GetService("SoundService")
+local GuiService = game:GetService("GuiService")
+local RunService = game:GetService("RunService")
+
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+-- CONFIGURATION
+local CONFIG = {
+    Name = "NovaHub",
+    Version = "4.0.0",
+
+    Discord = "https://discord.gg/GhxCyfTAP",
+    Logo = "rbxassetid://116120355287460",
+
+    BackgroundMusic = "rbxassetid://95802568142744",
+    ClickSound = "rbxassetid://92708987611847",
+    TypingSound = "rbxassetid://9116157899",
+
+    MusicVolume = 0.30,
+    MusicSpeed = 0.7,
+    ClickVolume = 0.65,
+    TypingVolume = 0.22
+}
+
+-- THEME
+local C = {
+    Background = Color3.fromRGB(5, 4, 10),
+    Panel = Color3.fromRGB(13, 10, 21),
+    PanelLight = Color3.fromRGB(23, 16, 36),
+    Secondary = Color3.fromRGB(30, 21, 46),
+
+    Purple = Color3.fromRGB(145, 75, 255),
+    LightPurple = Color3.fromRGB(199, 153, 255),
+    DeepPurple = Color3.fromRGB(75, 35, 135),
+
+    White = Color3.fromRGB(248, 244, 255),
+    Muted = Color3.fromRGB(151, 139, 173),
+
+    Green = Color3.fromRGB(112, 255, 179),
+    Red = Color3.fromRGB(255, 100, 120)
+}
+
+-- CLEAN OLD GUI
+local Existing = PlayerGui:FindFirstChild("REAZERHUB_PREMIUM")
+if Existing then
+    Existing:Destroy()
+end
+
+local OldAudio = SoundService:FindFirstChild("REAZERHUB_AUDIO")
+if OldAudio then
+    OldAudio:Destroy()
+end
+
+-- HELPERS
+local function Create(Class, Properties, Parent)
+    local Object = Instance.new(Class)
+
+    for Property, Value in pairs(Properties) do
+        Object[Property] = Value
+    end
+
+    Object.Parent = Parent
+    return Object
+end
+
+local function Round(Object, Radius)
+    Create("UICorner", {
+        CornerRadius = UDim.new(0, Radius)
+    }, Object)
+end
+
+local function Stroke(Object, Color, Transparency, Thickness)
+    return Create("UIStroke", {
+        Color = Color,
+        Transparency = Transparency or 0,
+        Thickness = Thickness or 1,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    }, Object)
+end
+
+local function Gradient(Object, Color1, Color2, Rotation)
+    return Create("UIGradient", {
+        Color = ColorSequence.new(Color1, Color2),
+        Rotation = Rotation or 45
+    }, Object)
+end
+
+local function Tween(Object, Duration, Properties, Style, Direction)
+    local Animation = TweenService:Create(
+        Object,
+        TweenInfo.new(
+            Duration,
+            Style or Enum.EasingStyle.Quart,
+            Direction or Enum.EasingDirection.Out
+        ),
+        Properties
+    )
+
+    Animation:Play()
+    return Animation
+end
+
+local function NewLabel(Parent, Text, Position, Size, TextSize, Color, Font)
+    return Create("TextLabel", {
+        Position = Position,
+        Size = Size,
+        BackgroundTransparency = 1,
+        Text = Text,
+        TextColor3 = Color,
+        TextSize = TextSize,
+        Font = Font or Enum.Font.Gotham,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Center
+    }, Parent)
+end
+
+-- AUDIO SYSTEM
+local AudioFolder = Create("Folder", {
+    Name = "REAZERHUB_AUDIO"
+}, SoundService)
+
+local function NewSound(Name, Id, Volume, Speed, Looped)
+    return Create("Sound", {
+        Name = Name,
+        SoundId = Id,
+        Volume = Volume,
+        PlaybackSpeed = Speed or 1,
+        Looped = Looped or false
+    }, AudioFolder)
+end
+
+local Music = NewSound(
+    "BackgroundMusic",
+    CONFIG.BackgroundMusic,
+    CONFIG.MusicVolume,
+    CONFIG.MusicSpeed,
+    true
+)
+
+local ClickSound = NewSound(
+    "ClickSound",
+    CONFIG.ClickSound,
+    CONFIG.ClickVolume,
+    1,
+    false
+)
+
+local TypingSound = NewSound(
+    "TypingSound",
+    CONFIG.TypingSound,
+    CONFIG.TypingVolume,
+    1,
+    true
+)
+
+local function PlayClick()
+    ClickSound:Stop()
+    ClickSound.TimePosition = 0
+    ClickSound:Play()
+end
+
+local function PlayTyping()
+    if not TypingSound.IsPlaying then
+        TypingSound.TimePosition = 0
+        TypingSound:Play()
+    end
+end
+
+local function StopTyping()
+    TypingSound:Stop()
+end
+
+task.spawn(function()
+    pcall(function()
+        Music:Play()
+    end)
+end)
+
+-- SCREEN GUI
+local Screen = Create("ScreenGui", {
+    Name = "REAZERHUB_PREMIUM",
+    ResetOnSpawn = false,
+    IgnoreGuiInset = true,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    DisplayOrder = 999
+}, PlayerGui)
+
+-- RESPONSIVE SCALE
+local Scale = Create("UIScale", {
+    Scale = 1
+}, Screen)
+
+local function UpdateScale()
+    local Camera = workspace.CurrentCamera
+    if not Camera then return end
+
+    local Viewport = Camera.ViewportSize
+
+    Scale.Scale = math.clamp(
+        math.min(Viewport.X / 900, Viewport.Y / 680),
+        0.55,
+        1
+    )
+end
+
+UpdateScale()
+
+-- BACKGROUND
+local Backdrop = Create("Frame", {
+    Name = "Backdrop",
+    Size = UDim2.fromScale(1, 1),
+    BackgroundColor3 = C.Background,
+    BorderSizePixel = 0
+}, Screen)
+
+Gradient(
+    Backdrop,
+    Color3.fromRGB(24, 9, 44),
+    C.Background,
+    45
+)
+
+-- BACKGROUND GLOW
+local Glow = Create("Frame", {
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.48),
+    Size = UDim2.fromOffset(650, 650),
+    BackgroundColor3 = C.Purple,
+    BackgroundTransparency = 0.93,
+    BorderSizePixel = 0,
+    ZIndex = 0
+}, Backdrop)
+
+Round(Glow, 500)
+
+Gradient(
+    Glow,
+    C.Purple,
+    C.DeepPurple,
+    90
+)
+
+-- SECOND GLOW
+local Glow2 = Create("Frame", {
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.2, 0.8),
+    Size = UDim2.fromOffset(300, 300),
+    BackgroundColor3 = C.DeepPurple,
+    BackgroundTransparency = 0.94,
+    BorderSizePixel = 0,
+    ZIndex = 0
+}, Backdrop)
+
+Round(Glow2, 500)
+
+-- GLOW ANIMATION
+task.spawn(function()
+    while Screen.Parent do
+        Tween(Glow, 4, {
+            BackgroundTransparency = 0.96,
+            Size = UDim2.fromOffset(760, 760)
+        }, Enum.EasingStyle.Sine)
+
+        Tween(Glow2, 5, {
+            Position = UDim2.fromScale(0.8, 0.2),
+            BackgroundTransparency = 0.97
+        }, Enum.EasingStyle.Sine)
+
+        task.wait(4)
+
+        if not Screen.Parent then break end
+
+        Tween(Glow, 4, {
+            BackgroundTransparency = 0.91,
+            Size = UDim2.fromOffset(650, 650)
+        }, Enum.EasingStyle.Sine)
+
+        Tween(Glow2, 5, {
+            Position = UDim2.fromScale(0.2, 0.8),
+            BackgroundTransparency = 0.93
+        }, Enum.EasingStyle.Sine)
+
+        task.wait(4)
+    end
+end)
+
+-- PARTICLES
+local ParticleContainer = Create("Frame", {
+    Name = "Particles",
+    Size = UDim2.fromScale(1, 1),
+    BackgroundTransparency = 1,
+    ClipsDescendants = true
+}, Backdrop)
+
+local RandomGenerator = Random.new()
+
+for i = 1, 35 do
+    local Size = RandomGenerator:NextInteger(2, 4)
+
+    local Particle = Create("Frame", {
+        Size = UDim2.fromOffset(Size, Size),
+        Position = UDim2.fromScale(
+            RandomGenerator:NextNumber(0, 1),
+            RandomGenerator:NextNumber(0, 1)
+        ),
+        BackgroundColor3 = C.LightPurple,
+        BackgroundTransparency = RandomGenerator:NextNumber(0.3, 0.75),
+        BorderSizePixel = 0
+    }, ParticleContainer)
+
+    Round(Particle, 10)
+
+    task.spawn(function()
+        while Particle.Parent do
+            local Duration = RandomGenerator:NextNumber(4, 9)
+
+            Tween(Particle, Duration, {
+                Position = UDim2.fromScale(
+                    RandomGenerator:NextNumber(0, 1),
+                    RandomGenerator:NextNumber(0, 1)
+                ),
+                BackgroundTransparency = RandomGenerator:NextNumber(0.25, 0.85)
+            }, Enum.EasingStyle.Sine)
+
+            task.wait(Duration)
+        end
+    end)
+end
+
+-- MAIN WINDOW
+local Main = Create("Frame", {
+    Name = "MainWindow",
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.54),
+    Size = UDim2.fromOffset(590, 0),
+    BackgroundColor3 = C.Panel,
+    BorderSizePixel = 0,
+    ClipsDescendants = true
+}, Backdrop)
+
+Round(Main, 22)
+
+local MainStroke = Stroke(Main, C.Purple, 0.2, 1.5)
+
+Gradient(
+    Main,
+    Color3.fromRGB(29, 17, 47),
+    Color3.fromRGB(8, 7, 15),
+    45
+)
+
+-- OUTER GLOW
+local OuterGlow = Create("Frame", {
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(600, 545),
+    BackgroundTransparency = 1,
+    ZIndex = 0
+}, Backdrop)
+
+Round(OuterGlow, 25)
+
+local OuterStroke = Stroke(OuterGlow, C.Purple, 0.78, 3)
+
+task.spawn(function()
+    while Screen.Parent do
+        Tween(OuterStroke, 2, {
+            Transparency = 0.4
+        }, Enum.EasingStyle.Sine)
+
+        task.wait(2)
+
+        if not Screen.Parent then break end
+
+        Tween(OuterStroke, 2, {
+            Transparency = 0.8
+        }, Enum.EasingStyle.Sine)
+
+        task.wait(2)
+    end
+end)
+
+-- TOP ACCENT
+local Accent = Create("Frame", {
+    Size = UDim2.new(1, 0, 0, 3),
+    BackgroundColor3 = C.Purple,
+    BorderSizePixel = 0
+}, Main)
+
+Gradient(Accent, C.LightPurple, C.Purple, 0)
+
+-- HEADER
+local Header = Create("Frame", {
+    Position = UDim2.fromOffset(0, 3),
+    Size = UDim2.new(1, 0, 0, 70),
+    BackgroundColor3 = Color3.fromRGB(17, 13, 27),
+    BackgroundTransparency = 0.08,
+    BorderSizePixel = 0
+}, Main)
+
+-- LOGO BACKPLATE
+local LogoBack = Create("Frame", {
+    Position = UDim2.fromOffset(17, 10),
+    Size = UDim2.fromOffset(50, 50),
+    BackgroundColor3 = C.Secondary,
+    BorderSizePixel = 0
+}, Header)
+
+Round(LogoBack, 14)
+
+local LogoBackStroke = Stroke(
+    LogoBack,
+    C.LightPurple,
+    0.35,
+    1
+)
+
+-- LOGO IMAGE
+local BrandIcon = Create("ImageLabel", {
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(43, 43),
+    BackgroundTransparency = 1,
+    Image = CONFIG.Logo,
+    ScaleType = Enum.ScaleType.Fit
+}, LogoBack)
+
+Round(BrandIcon, 10)
+
+local LogoScale = Create("UIScale", {
+    Scale = 1
+}, BrandIcon)
+
+task.spawn(function()
+    while BrandIcon.Parent do
+        Tween(LogoScale, 1.1, {
+            Scale = 1.09
+        }, Enum.EasingStyle.Sine)
+
+        task.wait(1.1)
+
+        if not BrandIcon.Parent then break end
+
+        Tween(LogoScale, 1.1, {
+            Scale = 1
+        }, Enum.EasingStyle.Sine)
+
+        task.wait(1.1)
+    end
+end)
+
+-- BRAND NAME
+NewLabel(
+    Header,
+    "REAZERHUB",
+    UDim2.fromOffset(78, 12),
+    UDim2.fromOffset(260, 25),
+    18,
+    C.White,
+    Enum.Font.GothamBlack
+)
+
+NewLabel(
+    Header,
+    "COMMUNITY  •  OPEN SOURCE  •  KEYLESS",
+    UDim2.fromOffset(79, 38),
+    UDim2.fromOffset(280, 17),
+    9,
+    C.Muted,
+    Enum.Font.GothamMedium
+)
+
+-- VERSION BADGE
+local Version = Create("TextLabel", {
+    AnchorPoint = Vector2.new(1, 0),
+    Position = UDim2.new(1, -65, 0, 24),
+    Size = UDim2.fromOffset(65, 22),
+    BackgroundColor3 = Color3.fromRGB(43, 28, 66),
+    Text = "V" .. CONFIG.Version,
+    TextColor3 = C.LightPurple,
+    TextSize = 9,
+    Font = Enum.Font.GothamBold
+}, Header)
+
+Round(Version, 7)
+
+-- CLOSE BUTTON
+local Close = Create("TextButton", {
+    Position = UDim2.new(1, -42, 0, 20),
+    Size = UDim2.fromOffset(25, 25),
+    BackgroundColor3 = Color3.fromRGB(49, 31, 57),
+    Text = "×",
+    TextColor3 = C.White,
+    TextSize = 20,
+    Font = Enum.Font.GothamBold,
+    AutoButtonColor = false
+}, Header)
+
+Round(Close, 8)
+
+Close.MouseEnter:Connect(function()
+    Tween(Close, 0.2, {
+        BackgroundColor3 = Color3.fromRGB(190, 55, 85)
+    })
+end)
+
+Close.MouseLeave:Connect(function()
+    Tween(Close, 0.2, {
+        BackgroundColor3 = Color3.fromRGB(49, 31, 57)
+    })
+end)
+
+-- CONTENT
+local Content = Create("Frame", {
+    Position = UDim2.fromOffset(25, 90),
+    Size = UDim2.new(1, -50, 1, -110),
+    BackgroundTransparency = 1
+}, Main)
+
+-- TOP LABEL
+local Eyebrow = NewLabel(
+    Content,
+    "✦  THE NEXT GENERATION OF SCRIPTING",
+    UDim2.fromOffset(0, 0),
+    UDim2.new(1, 0, 0, 20),
+    10,
+    C.LightPurple,
+    Enum.Font.GothamBold
+)
+
+-- TITLE
+local Title = NewLabel(
+    Content,
+    "WELCOME TO REAZERHUB",
+    UDim2.fromOffset(0, 27),
+    UDim2.new(1, 0, 0, 43),
+    25,
+    C.White,
+    Enum.Font.GothamBlack
+)
+
+-- TITLE UNDERLINE
+local TitleLine = Create("Frame", {
+    Position = UDim2.fromOffset(0, 73),
+    Size = UDim2.fromOffset(85, 2),
+    BackgroundColor3 = C.Purple,
+    BorderSizePixel = 0
+}, Content)
+
+Round(TitleLine, 5)
+
+Gradient(TitleLine, C.LightPurple, C.Purple, 0)
+
+-- DIALOGUE
+local Dialogue = Create("TextLabel", {
+    Position = UDim2.fromOffset(0, 84),
+    Size = UDim2.new(1, 0, 0, 65),
+    BackgroundTransparency = 1,
+    Text = "",
+    TextColor3 = Color3.fromRGB(193, 181, 214),
+    TextSize = 13,
+    Font = Enum.Font.Gotham,
+    TextWrapped = true,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    TextYAlignment = Enum.TextYAlignment.Top
+}, Content)
+
+-- TYPEWRITER
+local DialogueGeneration = 0
+
+local function TypeDialogue(Text)
+    DialogueGeneration += 1
+    local CurrentGeneration = DialogueGeneration
+
+    Dialogue.Text = ""
+    PlayTyping()
+
+    for i = 1, #Text do
+        if not Screen.Parent or CurrentGeneration ~= DialogueGeneration then
+            StopTyping()
+            return
+        end
+
+        Dialogue.Text = string.sub(Text, 1, i)
+        task.wait(0.032)
+    end
+
+    StopTyping()
+end
+
+-- FEATURE CARDS
+local Cards = Create("Frame", {
+    Position = UDim2.fromOffset(0, 157),
+    Size = UDim2.new(1, 0, 0, 86),
+    BackgroundTransparency = 1
+}, Content)
+
+Create("UIListLayout", {
+    FillDirection = Enum.FillDirection.Horizontal,
+    Padding = UDim.new(0, 10),
+    SortOrder = Enum.SortOrder.LayoutOrder
+}, Cards)
+
+local function CreateCard(Number, TitleText, Description, Order)
+    local Card = Create("Frame", {
+        Size = UDim2.new(0.333, -7, 1, 0),
+        BackgroundColor3 = C.Secondary,
+        BorderSizePixel = 0,
+        LayoutOrder = Order
+    }, Cards)
+
+    Round(Card, 12)
+
+    local CardStroke = Stroke(
+        Card,
+        Color3.fromRGB(85, 58, 119),
+        0.5,
+        1
+    )
+
+    local NumberLabel = Create("TextLabel", {
+        Position = UDim2.fromOffset(12, 8),
+        Size = UDim2.fromOffset(38, 24),
+        BackgroundTransparency = 1,
+        Text = Number,
+        TextColor3 = C.LightPurple,
+        TextSize = 17,
+        Font = Enum.Font.GothamBlack,
+        TextXAlignment = Enum.TextXAlignment.Left
+    }, Card)
+
+    NewLabel(
+        Card,
+        TitleText,
+        UDim2.fromOffset(12, 40),
+        UDim2.new(1, -20, 0, 17),
+        11,
+        C.White,
+        Enum.Font.GothamBold
+    )
+
+    NewLabel(
+        Card,
+        Description,
+        UDim2.fromOffset(12, 59),
+        UDim2.new(1, -20, 0, 15),
+        8,
+        C.Muted,
+        Enum.Font.Gotham
+    )
+
+    Card.MouseEnter:Connect(function()
+        Tween(Card, 0.2, {
+            BackgroundColor3 = Color3.fromRGB(42, 29, 62)
+        })
+
+        Tween(CardStroke, 0.2, {
+            Transparency = 0.1,
+            Color = C.LightPurple
+        })
+
+        Tween(NumberLabel, 0.2, {
+            TextColor3 = C.White
+        })
+    end)
+
+    Card.MouseLeave:Connect(function()
+        Tween(Card, 0.2, {
+            BackgroundColor3 = C.Secondary
+        })
+
+        Tween(CardStroke, 0.2, {
+            Transparency = 0.5,
+            Color = Color3.fromRGB(85, 58, 119)
+        })
+
+        Tween(NumberLabel, 0.2, {
+            TextColor3 = C.LightPurple
+        })
+    end)
+
+    return Card
+end
+
+CreateCard("01", "OPEN SOURCE", "Public projects", 1)
+CreateCard("02", "100% KEYLESS", "No keys required", 2)
+CreateCard("03", "ALWAYS FREE", "Free releases", 3)
+
+-- DISCORD SECTION
+local DiscordCard = Create("Frame", {
+    Position = UDim2.fromOffset(0, 258),
+    Size = UDim2.new(1, 0, 0, 77),
+    BackgroundColor3 = Color3.fromRGB(31, 21, 49),
+    BorderSizePixel = 0
+}, Content)
+
+Round(DiscordCard, 13)
+
+local DiscordStroke = Stroke(
+    DiscordCard,
+    C.Purple,
+    0.35,
+    1
+)
+
+-- DISCORD ACCENT
+local DiscordAccent = Create("Frame", {
+    Position = UDim2.fromOffset(0, 0),
+    Size = UDim2.new(0, 3, 1, 0),
+    BackgroundColor3 = C.Purple,
+    BorderSizePixel = 0
+}, DiscordCard)
+
+Round(DiscordAccent, 5)
+
+Gradient(
+    DiscordAccent,
+    C.LightPurple,
+    C.Purple,
+    90
+)
+
+NewLabel(
+    DiscordCard,
+    "YOUR NEXT DESTINATION",
+    UDim2.fromOffset(16, 9),
+    UDim2.new(1, -30, 0, 19),
+    10,
+    C.LightPurple,
+    Enum.Font.GothamBold
+)
+
+NewLabel(
+    DiscordCard,
+    "discord.gg/GhxCyfTAP",
+    UDim2.fromOffset(16, 32),
+    UDim2.new(1, -30, 0, 27),
+    17,
+    C.White,
+    Enum.Font.GothamBold
+)
+
+-- ONLINE STATUS
+local StatusDot = Create("Frame", {
+    AnchorPoint = Vector2.new(1, 0.5),
+    Position = UDim2.new(1, -17, 0.5, 0),
+    Size = UDim2.fromOffset(8, 8),
+    BackgroundColor3 = C.Green,
+    BorderSizePixel = 0
+}, DiscordCard)
+
+Round(StatusDot, 10)
+
+local StatusDotStroke = Stroke(StatusDot, C.Green, 0.55, 4)
+
+task.spawn(function()
+    while StatusDot.Parent do
+        Tween(StatusDotStroke, 1.2, {
+            Transparency = 0.9
+        }, Enum.EasingStyle.Sine)
+
+        task.wait(1.2)
+
+        if not StatusDot.Parent then break end
+
+        Tween(StatusDotStroke, 1.2, {
+            Transparency = 0.35
+        }, Enum.EasingStyle.Sine)
+
+        task.wait(1.2)
+    end
+end)
+
+-- BUTTON FACTORY
+local function CreateButton(Text, Position, Size, Primary)
+    local Button = Create("TextButton", {
+        Position = Position,
+        Size = Size,
+        BackgroundColor3 = Primary and C.Purple or C.Secondary,
+        Text = Text,
+        TextColor3 = C.White,
+        TextSize = 12,
+        Font = Enum.Font.GothamBold,
+        AutoButtonColor = false
+    }, Content)
+
+    Round(Button, 11)
+
+    local Border = Stroke(
+        Button,
+        Primary and C.LightPurple or C.Purple,
+        Primary and 0.55 or 0.3,
+        1
+    )
+
+    local OriginalSize = Size
+
+    Button.MouseEnter:Connect(function()
+        Tween(Button, 0.2, {
+            BackgroundColor3 = Primary
+                and Color3.fromRGB(175, 110, 255)
+                or Color3.fromRGB(48, 34, 67)
+        })
+
+        Tween(Border, 0.2, {
+            Transparency = 0.05
+        })
+    end)
+
+    Button.MouseLeave:Connect(function()
+        Tween(Button, 0.2, {
+            BackgroundColor3 = Primary and C.Purple or C.Secondary,
+            Size = OriginalSize
+        })
+
+        Tween(Border, 0.2, {
+            Transparency = Primary and 0.55 or 0.3
+        })
+    end)
+
+    Button.MouseButton1Down:Connect(function()
+        PlayClick()
+
+        Tween(Button, 0.08, {
+            Size = UDim2.new(
+                OriginalSize.X.Scale,
+                OriginalSize.X.Offset,
+                0,
+                OriginalSize.Y.Offset - 3
+            )
+        })
+    end)
+
+    Button.MouseButton1Up:Connect(function()
+        Tween(Button, 0.12, {
+            Size = OriginalSize
+        })
+    end)
+
+    return Button
+end
+
+-- BUTTONS
+local JoinButton = CreateButton(
+    "JOIN OUR DISCORD  >",
+    UDim2.fromOffset(0, 347),
+    UDim2.new(0.64, -5, 0, 45),
+    true
+)
+
+local CopyButton = CreateButton(
+    "COPY INVITE",
+    UDim2.new(0.64, 5, 0, 347),
+    UDim2.new(0.36, -5, 0, 45),
+    false
+)
+
+-- BUTTON SHINE
+local Shine = Create("Frame", {
+    Size = UDim2.new(0, 45, 1, 0),
+    Position = UDim2.new(0, -55, 0, 0),
+    BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+    BackgroundTransparency = 0.82,
+    BorderSizePixel = 0,
+    ZIndex = 2
+}, JoinButton)
+
+Gradient(
+    Shine,
+    Color3.fromRGB(255, 255, 255),
+    Color3.fromRGB(255, 255, 255),
+    0
+)
+
+task.spawn(function()
+    while JoinButton.Parent do
+        Tween(Shine, 0.8, {
+            Position = UDim2.new(1, 15, 0, 0)
+        }, Enum.EasingStyle.Sine)
+
+        task.wait(2)
+
+        if not JoinButton.Parent then break end
+
+        Shine.Position = UDim2.new(0, -55, 0, 0)
+        task.wait(1.5)
+    end
+end)
+
+-- FOOTER
+local Footer = Create("TextLabel", {
+    Position = UDim2.fromOffset(0, 403),
+    Size = UDim2.new(1, 0, 0, 20),
+    BackgroundTransparency = 1,
+    Text = "REAZERHUB  •  BUILT FOR THE COMMUNITY",
+    TextColor3 = C.Muted,
+    TextSize = 9,
+    Font = Enum.Font.GothamMedium,
+    TextXAlignment = Enum.TextXAlignment.Center
+}, Content)
+
+-- FOOTER ANIMATION
+task.spawn(function()
+    while Footer.Parent do
+        Tween(Footer, 2, {
+            TextColor3 = C.LightPurple
+        }, Enum.EasingStyle.Sine)
+
+        task.wait(2)
+
+        if not Footer.Parent then break end
+
+        Tween(Footer, 2, {
+            TextColor3 = C.Muted
+        }, Enum.EasingStyle.Sine)
+
+        task.wait(2)
+    end
+end)
+
+-- NOTIFICATION
+local Notification = Create("TextLabel", {
+    AnchorPoint = Vector2.new(0.5, 1),
+    Position = UDim2.new(0.5, 0, 1, -10),
+    Size = UDim2.fromOffset(280, 35),
+    BackgroundColor3 = Color3.fromRGB(42, 29, 62),
+    BackgroundTransparency = 1,
+    TextTransparency = 1,
+    Text = "",
+    TextColor3 = C.White,
+    TextSize = 11,
+    Font = Enum.Font.GothamBold,
+    ZIndex = 10
+}, Main)
+
+Round(Notification, 9)
+
+Stroke(Notification, C.Purple, 0.5, 1)
+
+local NotificationId = 0
+
+local function Notify(Message)
+    NotificationId += 1
+    local Id = NotificationId
+
+    Notification.Text = Message
+
+    Tween(Notification, 0.2, {
+        BackgroundTransparency = 0,
+        TextTransparency = 0
+    })
+
+    task.delay(2.5, function()
+        if Notification.Parent and Id == NotificationId then
+            Tween(Notification, 0.3, {
+                BackgroundTransparency = 1,
+                TextTransparency = 1
+            })
+        end
+    end)
+end
+
+-- DISCORD ACTIONS
+JoinButton.MouseButton1Click:Connect(function()
+    local Success = pcall(function()
+        GuiService:OpenBrowserWindow(CONFIG.Discord)
+    end)
+
+    if Success then
+        Notify("Opening REAZERHUB invitation...")
+    else
+        Notify("Discord: discord.gg/GhxCyfTAP")
+    end
+end)
+
+CopyButton.MouseButton1Click:Connect(function()
+    local ClipboardAvailable = false
+
+    -- setclipboard is not a standard Roblox API.
+    if typeof(setclipboard) == "function" then
+        ClipboardAvailable = pcall(function()
+            setclipboard(CONFIG.Discord)
+        end)
+    end
+
+    if ClipboardAvailable then
+        Notify("Invitation copied successfully!")
+    else
+        Notify("Invite: discord.gg/GhxCyfTAP")
+    end
+end)
+
+-- TITLE ANIMATION
+task.spawn(function()
+    while Screen.Parent do
+        Tween(Title, 1.8, {
+            TextColor3 = C.LightPurple
+        }, Enum.EasingStyle.Sine)
+
+        task.wait(1.8)
+
+        if not Screen.Parent then break end
+
+        Tween(Title, 1.8, {
+            TextColor3 = C.White
+        }, Enum.EasingStyle.Sine)
+
+        task.wait(1.8)
+    end
+end)
+
+-- DRAG SYSTEM
+local Dragging = false
+local DragStart
+local OriginalPosition
+
+local DragConnection
+local EndConnection
+
+Header.InputBegan:Connect(function(Input)
+    if Input.UserInputType == Enum.UserInputType.MouseButton1
+        or Input.UserInputType == Enum.UserInputType.Touch then
+
+        Dragging = true
+        DragStart = Input.Position
+        OriginalPosition = Main.Position
+    end
+end)
+
+DragConnection = UserInputService.InputChanged:Connect(function(Input)
+    if not Dragging then return end
+
+    if Input.UserInputType == Enum.UserInputType.MouseMovement
+        or Input.UserInputType == Enum.UserInputType.Touch then
+
+        local Delta = Input.Position - DragStart
+
+        Main.Position = UDim2.new(
+            OriginalPosition.X.Scale,
+            OriginalPosition.X.Offset + Delta.X,
+            OriginalPosition.Y.Scale,
+            OriginalPosition.Y.Offset + Delta.Y
+        )
+    end
+end)
+
+EndConnection = UserInputService.InputEnded:Connect(function(Input)
+    if Input.UserInputType == Enum.UserInputType.MouseButton1
+        or Input.UserInputType == Enum.UserInputType.Touch then
+        Dragging = false
+    end
+end)
+
+-- OPENING ANIMATION
+Main.Size = UDim2.fromOffset(590, 0)
+
+Tween(Main, 0.8, {
+    Size = UDim2.fromOffset(590, 535),
+    Position = UDim2.fromScale(0.5, 0.5)
+}, Enum.EasingStyle.Back)
+
+-- OPENING CONTENT FADE
+Content.Visible = true
+Content.Position = UDim2.fromOffset(25, 105)
+
+Tween(Content, 0.65, {
+    Position = UDim2.fromOffset(25, 90)
+}, Enum.EasingStyle.Quart)
+
+-- DIALOGUE SEQUENCE
+local Dialogues = {
+    "Welcome to REAZERHUB. We are glad to have you here.",
+    "Looking for high-quality Roblox scripts? You are in the right place.",
+    "Our projects are open source, completely keyless and free to use.",
+    "No annoying key systems. No unnecessary waiting. Just free scripts.",
+    "Every release, update and new project is published in our Discord server.",
+    "Join our community and never miss another release.",
+    "Everything is free. Everything is for the community.",
+    "We will see you inside REAZERHUB."
+}
+
+task.spawn(function()
+    task.wait(1.2)
+
+    for _, Message in ipairs(Dialogues) do
+        if not Screen.Parent then break end
+
+        TypeDialogue(Message)
+        task.wait(1.4)
+    end
+end)
+
+-- RESPONSIVE VIEWPORT UPDATES
+local CameraConnection
+
+local function ConnectCamera()
+    if CameraConnection then
+        CameraConnection:Disconnect()
+    end
+
+    local Camera = workspace.CurrentCamera
+
+    if Camera then
+        CameraConnection = Camera:GetPropertyChangedSignal("ViewportSize"):Connect(UpdateScale)
+    end
+
+    UpdateScale()
+end
+
+ConnectCamera()
+
+local CameraChangedConnection = workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(ConnectCamera)
+
+-- CLEANUP
+local Closing = false
+
+local function Cleanup()
+    StopTyping()
+
+    if DragConnection then
+        DragConnection:Disconnect()
+    end
+
+    if EndConnection then
+        EndConnection:Disconnect()
+    end
+
+    if CameraConnection then
+        CameraConnection:Disconnect()
+    end
+
+    if CameraChangedConnection then
+        CameraChangedConnection:Disconnect()
+    end
+
+    if AudioFolder then
+        AudioFolder:Destroy()
+    end
+end
+
+Close.MouseButton1Click:Connect(function()
+    if Closing then return end
+    Closing = true
+
+    PlayClick()
+    DialogueGeneration += 1
+    StopTyping()
+
+    Tween(Main, 0.35, {
+        Size = UDim2.fromOffset(590, 0),
+        BackgroundTransparency = 1
+    })
+
+    Tween(Backdrop, 0.4, {
+        BackgroundTransparency = 1
+    })
+
+    task.delay(0.45, function()
+        Cleanup()
+
+        if Screen then
+            Screen:Destroy()
+        end
+    end)
+end)
+
+print("[REAZERHUB] Premium GUI v4.0.0 loaded successfully.")
